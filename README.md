@@ -20,7 +20,7 @@ npm run check:links
 npm run preview
 ```
 
-Astro writes the static build to `dist/`. The preview runs locally; there is no hosting connection. The download button uses the app’s stable GitHub Releases DMG link.
+Astro writes the static build to `dist/`. The preview runs locally and does not deploy. The download button uses the app’s stable GitHub Releases DMG link.
 
 ## Update the public docs
 
@@ -33,6 +33,24 @@ npm run check:links
 ```
 
 Commit the generated files under `src/docs-content/`, including the recorded source revision. The website builds from that snapshot; it does not fetch Markdown from GitHub. Update `docs-map.json` when an upstream page is added or moved. The app repository has a Chinese contribution guide; review the site’s English translation in `scripts/contributing.en.md` whenever that guide changes.
+
+## Deploy to Cloudflare
+
+The production site is served by Cloudflare Workers Static Assets. After authenticating with
+Wrangler for the account that owns `easydict.app`, build, check links, and deploy:
+
+```sh
+npm run build
+npm run check:links
+npx wrangler@4.163.0 deploy
+```
+
+The separate `www` Worker sends a permanent redirect to the apex domain and preserves the
+path and query string. Deploy its configuration only when that Worker changes:
+
+```sh
+npx wrangler@4.163.0 deploy --config wrangler.www.jsonc
+```
 
 ## Product assets
 

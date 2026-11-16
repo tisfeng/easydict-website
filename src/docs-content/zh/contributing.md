@@ -14,7 +14,7 @@ title: "贡献指南"
 ## 使用编程 Agent
 
 Easydict 已深度集成 Agent 辅助开发流程。开始贡献前，强烈建议阅读
-[`AGENTS.md`](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/AGENTS.md)，并按其任务路由阅读相关规则。
+[`AGENTS.md`](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/AGENTS.md)，并按其任务路由阅读相关规则。
 
 欢迎使用 Codex、Claude 等编程 Agent 阅读代码、分析问题、规划实现、生成补丁和参与
 review。建议选择当前最新、适合复杂编程任务的 GPT 或 Claude 模型。
@@ -27,7 +27,7 @@ review。建议选择当前最新、适合复杂编程任务的 GPT 或 Claude �
 常用 Skill，包括 `review`、`review-pr`、`submit-pr`、`git-commit` 和
 `worktree-rebase-merge` 等，由 [`tisfeng/skills`](https://github.com/tisfeng/skills) 统一
 维护。具体能力、安装和使用方式以上游文档为准；Easydict 的项目专属规则仍以
-[`AGENTS.md`](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/AGENTS.md) 为准。
+[`AGENTS.md`](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/AGENTS.md) 为准。
 
 ## 开始开发
 
@@ -40,7 +40,7 @@ review。建议选择当前最新、适合复杂编程任务的 GPT 或 Claude �
 - PR 默认以 `dev` 为目标分支；维护者指定其他目标时以其为准。
 - 提交 PR 时使用独立任务分支作为来源分支，不直接使用 `dev` 或 `main`。
   这项要求仅适用于 PR 来源分支，不限制日常本地提交。
-- 分支命名统一遵循 [`git-commit` 分支命名规范](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/.agents/skills/git-commit/references/branch-naming.md)。
+- 分支命名统一遵循 [`git-commit` 分支命名规范](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/.agents/skills/git-commit/references/branch-naming.md)。
 - 提交使用 Angular-style 格式，并保持单个提交语义聚焦。
 - 请在 PR 模板的“关联 Issue”区域填写相关 Issue；请勿使用 GitHub 自动关闭关键字或
   Development 侧栏的自动关闭关联。
@@ -58,7 +58,7 @@ CI 都不能替代实际场景验证。
 ## 提交后的 review 流程
 
 本项目会为 GitHub Pull Request 启用 Codex Automatic reviews。PR 进入 review 后，
-Codex 会按照适用的 [`AGENTS.md`](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/AGENTS.md) 规则提供额外审查；也可以通过
+Codex 会按照适用的 [`AGENTS.md`](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/AGENTS.md) 规则提供额外审查；也可以通过
 [`@codex review`](https://learn.chatgpt.com/docs/third-party/github)
 请求审查。
 
@@ -89,7 +89,7 @@ Codex 会按照适用的 [`AGENTS.md`](https://github.com/tisfeng/Easydict/blob/
 ## 详细文档
 
 - [开发者构建指南](/zh/docs/#开发者构建)
-- [架构与源码定位](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/docs/design-docs/application-architecture.md)
-- [构建与测试](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/docs/agents/build-and-test.md)
-- [编码规范（代码质量、Swift/API 与本地化）](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/docs/agents/coding-guidelines.md)
-- [Agent 开发入口](https://github.com/tisfeng/Easydict/blob/30b53c9b7bb112f18aec9c5ce0ddfe808ee1cc66/AGENTS.md)
+- [架构与源码定位](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/docs/design-docs/application-architecture.md)
+- [构建与测试](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/docs/agents/build-and-test.md)
+- [编码规范（代码质量、Swift/API 与本地化）](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/docs/agents/coding-guidelines.md)
+- [Agent 开发入口](https://github.com/tisfeng/Easydict/blob/b86e39640d0d08c21a65f690813675a12dca6824/AGENTS.md)
