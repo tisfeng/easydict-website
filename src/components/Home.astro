@@ -13,14 +13,22 @@ const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' :
 ---
 <Shell locale={locale}>
   <section class="hero wrap" aria-labelledby="home-title">
-    <img class="hero-icon" src="/images/icon.png" width="82" height="82" alt="" />
-    <h1 id="home-title">{t.hero}</h1>
-    <p class="hero-description">{t.intro}</p>
-    <div class="hero-actions">
-      <a class="button primary" href={dmg}><Icon name="download" size={17} />{t.downloadMac}</a>
-      <a class="text-link" href={pathFor(locale, 'download')}>{t.otherInstall}<Icon name="arrow" size={15} /></a>
+    <div class="hero-copy">
+      <p class="hero-brand">
+        <img src="/images/easydict-mac.png" width="40" height="40" alt="" />
+        <span>{t.heroTag}</span>
+      </p>
+      <h1 id="home-title"><span>{t.hero[0]}</span>{' '}<span>{t.hero[1]}</span></h1>
+      <p class="hero-description">{t.intro}</p>
+      <div class="hero-actions">
+        <a class="button primary" href={dmg}><Icon name="download" size={17} />{t.downloadMac}</a>
+        <a class="text-link" href={pathFor(locale, 'download')}>{t.otherInstall}<Icon name="arrow" size={15} /></a>
+      </div>
+      <p class="requirements">{t.requirements}</p>
     </div>
-    <p class="requirements">{t.requirements}</p>
+    <div class="hero-stage">
+      <img class="hero-window" src="/images/query-window.webp" width="804" height="813" alt={t.heroImage} fetchpriority="high" />
+    </div>
   </section>
   <section class="wrap usage" id="how-it-works" aria-labelledby="usage-title">
     <div class="usage-heading">

@@ -37,3 +37,5 @@ Commit the generated files under `src/docs-content/`, including the recorded sou
 ## Product assets
 
 The icon and the five usage videos come from the “Usage” section of the [Easydict README](https://github.com/tisfeng/Easydict/blob/dev/README_ZH.md) and its linked assets. The website keeps compressed, silent videos and WebP posters in `public/demos/`. Videos play on request.
+
+The homepage close-up and app icon come from Easydict 2.27.0 on macOS. The close-up shows a sample translation and is cropped to the input and first results.
