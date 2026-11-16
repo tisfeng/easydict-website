@@ -3,44 +3,32 @@ export const dmg = `${repo}/releases/latest/download/Easydict.dmg`;
 export const brew = 'brew install --cask easydict';
 
 export type Locale = 'en' | 'zh';
-export type Page = 'home' | 'download';
+export type Page = 'home' | 'download' | 'docs';
 
-export function pathFor(locale: Locale, page: Page = 'home') {
-  return `${locale === 'zh' ? '/zh' : ''}${page === 'download' ? '/download' : ''}/`;
+export function pathFor(locale: Locale, page: Page = 'home', slug = '') {
+  const suffix = page === 'docs' ? '/docs' + (slug ? '/' + slug : '') : page === 'download' ? '/download' : '';
+  return (locale === 'zh' ? '/zh' : '') + suffix + '/';
 }
 
-export function guideFor(locale: Locale) {
-  return `${repo}/blob/dev/docs/user-docs/${locale}/GUIDE.md`;
+export function guideFor(locale: Locale, slug = '') {
+  return pathFor(locale, 'docs', slug);
 }
 
 export const copy = {
   en: {
     language: '简体中文',
-    features: 'Features',
+    features: 'How it works',
     guide: 'Guide',
     download: 'Download',
     skip: 'Skip to content',
     title: 'Easydict — Dictionary & translator for Mac',
     description: 'Look up words, translate selected text, and read screenshots on your Mac with Easydict.',
     eyebrow: 'OPEN SOURCE · BUILT FOR MAC',
-    hero: ['Look it up.', 'Stay in flow.'],
-    intro: 'A dictionary and translator for your Mac. Select text or capture part of your screen to get the meaning without leaving what you’re reading.',
+    hero: 'Translate as you read.',
+    intro: 'Translate selected text and screenshots right where you’re reading. Free and open source for Mac.',
     downloadMac: 'Download for macOS',
     otherInstall: 'Other ways to install',
-    requirements: 'macOS 13 or later · Free and open source',
-    demo: 'Product preview',
-    demoAlt: 'Easydict showing dictionary and translation results in the macOS query window.',
-    demoCaption: 'THE QUERY WINDOW',
-    featuresLabel: 'HOW IT WORKS',
-    featuresTitle: 'From “what does this mean?” to an answer.',
-    items: [
-      { index: '01', icon: 'select', title: 'Translate selected text', detail: 'Highlight a phrase in an app and press Option–D to translate it where you’re reading.', keys: '⌥ D' },
-      { index: '02', icon: 'scan', title: 'Translate a screenshot', detail: 'Capture part of a scanned PDF, an image, or an app that won’t let you select its text.', keys: '⌥ S' },
-      { index: '03', icon: 'book', title: 'Look up a word', detail: 'Open the input window to check definitions in Apple Dictionary or a configured MDict dictionary.', keys: '⌥ A' },
-    ],
-    setupLabel: 'GET STARTED',
-    setupTitle: 'Ready when you are.',
-    setupText: 'Install Easydict and try looking up a word. For selected text and screenshots, follow the permission prompts from macOS.',
+    requirements: 'Requires macOS 13 or later',
     command: 'Homebrew command',
     copy: 'Copy',
     copied: 'Copied',
@@ -70,31 +58,18 @@ export const copy = {
   },
   zh: {
     language: 'English',
-    features: '功能',
+    features: '使用方式',
     guide: '使用指南',
     download: '下载',
     skip: '跳至正文',
     title: 'Easydict — Mac 上的词典与翻译工具',
     description: '在 Mac 上用 Easydict 查词、翻译选中的文字，或截图识别并翻译。',
     eyebrow: '免费开源 · 为 MAC 打造',
-    hero: ['划词即查，', '截图即译。'],
-    intro: 'Mac 上的词典与翻译工具。读网页、文档或图片时，选中文字或截取一小块屏幕，就能查词和翻译。',
+    hero: '选中文字，即刻翻译。',
+    intro: '在 Mac 上划词翻译、截图识字，读到哪里就译到哪里。免费开源。',
     downloadMac: '下载 macOS 版',
     otherInstall: '其他安装方式',
-    requirements: 'macOS 13 或更高版本 · 免费开源',
-    demo: '功能预览',
-    demoAlt: 'Easydict 在 macOS 查询窗口中展示词典释义和翻译结果。',
-    demoCaption: 'EASYDICT 查询窗口',
-    featuresLabel: '功能一览',
-    featuresTitle: '遇到看不懂的文字，有三种方式。',
-    items: [
-      { index: '01', icon: 'select', title: '划词翻译', detail: '在其他应用里选中一句话，按 Option–D，在当前阅读位置查看翻译。', keys: '⌥ D' },
-      { index: '02', icon: 'scan', title: '截图翻译', detail: '扫描版 PDF、图片或应用里的文字选不中？截取需要阅读的区域，即可识别并翻译。', keys: '⌥ S' },
-      { index: '03', icon: 'book', title: '词典查询', detail: '打开输入窗口查释义，支持 Apple 系统词典，也可以配置自己的 MDict 词典。', keys: '⌥ A' },
-    ],
-    setupLabel: '快速上手',
-    setupTitle: '装好就能开始查词。',
-    setupText: '安装后先试着查一个单词。首次使用划词或截图时，按 macOS 的提示授予对应权限。',
+    requirements: '适用于 macOS 13 或更高版本',
     command: 'Homebrew 安装命令',
     copy: '复制',
     copied: '已复制',

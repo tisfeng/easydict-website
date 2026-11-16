@@ -1,90 +1,115 @@
 ---
 import { copy, dmg, guideFor, pathFor, type Locale } from '../content';
+import { demos } from '../demos';
 import Shell from './Shell.astro';
 import Icon from './Icon.astro';
 
-const { locale } = Astro.props as { locale: Locale };
+interface Props { locale: Locale }
+const { locale } = Astro.props;
 const t = copy[locale];
-const images = ['selection', 'screenshot', 'query'] as const;
-const labels = locale === 'zh' ? ['划词', '截图', '词典'] : ['Selection', 'Screenshot', 'Dictionary'];
-const descriptions = locale === 'zh'
-  ? ['网页里选中的英文单词旁显示 Easydict 查询结果。', '截取网页文字后，Easydict 显示识别和翻译结果。', t.demoAlt]
-  : ['Easydict lookup results beside a selected English word in a web page.', 'Easydict shows recognized and translated text after a screenshot.', t.demoAlt];
+const usageNote = locale === 'zh' ? '五种方式，看实际操作。' : 'See all five ways in action.';
+const playDemo = locale === 'zh' ? '播放演示' : 'Play demo';
+const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' : 'Your browser cannot play this video.';
 ---
 <Shell locale={locale}>
   <section class="hero wrap" aria-labelledby="home-title">
-    <div class="hero-copy">
-      <p class="overline"><span class="dot"></span>{t.eyebrow}</p>
-      <h1 id="home-title">{t.hero[0]}{' '}<br /><em>{t.hero[1]}</em></h1>
-      <p class="hero-description">{t.intro}</p>
-      <div class="hero-actions">
-        <a class="button primary" href={dmg}><Icon name="download" />{t.downloadMac}</a>
-        <a class="text-link" href={pathFor(locale, 'download')}>{t.otherInstall}<Icon name="arrow" size={17} /></a>
-      </div>
-      <p class="requirements">{t.requirements}</p>
+    <img class="hero-icon" src="/images/icon.png" width="82" height="82" alt="" />
+    <h1 id="home-title">{t.hero}</h1>
+    <p class="hero-description">{t.intro}</p>
+    <div class="hero-actions">
+      <a class="button primary" href={dmg}><Icon name="download" size={17} />{t.downloadMac}</a>
+      <a class="text-link" href={pathFor(locale, 'download')}>{t.otherInstall}<Icon name="arrow" size={15} /></a>
     </div>
-    <demo-preview class="demo" aria-label={t.demo}>
-      <div class="demo-top">
-        <span class="demo-label"><span></span>{t.demo}</span>
-        <div class="demo-options" hidden role="group" aria-label={t.demo}>
-          {labels.map((label, i) => <button type="button" aria-pressed={i === 0} aria-controls="demo-stage" data-demo={images[i]}>{label}</button>)}
+    <p class="requirements">{t.requirements}</p>
+  </section>
+  <section class="wrap usage" id="how-it-works" aria-labelledby="usage-title">
+    <div class="usage-heading">
+      <h2 id="usage-title">{t.features}</h2>
+      <p>{usageNote}</p>
+    </div>
+    <usage-preview class="usage-preview">
+      {demos.map(({ id, shortcut, [locale]: item }, index) => (
+        <div class="usage-option">
+          <button hidden class="usage-toggle" type="button" aria-expanded={index === 0} aria-controls={`usage-${id}`}>
+            <span>{item.label}</span>
+          </button>
+          <div class="usage-panel" id={`usage-${id}`}>
+            <div class="usage-caption">
+              <h3>{item.label}</h3>
+              <p>{item.detail}</p>
+              {shortcut && <kbd>{shortcut}</kbd>}
+            </div>
+            <div class="usage-media">
+              <video
+                id={`video-${id}`}
+                controls
+                playsinline
+                preload="none"
+                poster={`/demos/${id}.webp`}
+                aria-label={item.label}
+              >
+                <source src={`/demos/${id}.mp4`} type="video/mp4" />
+                {videoUnavailable}
+              </video>
+              <button class="usage-play" type="button" aria-controls={`video-${id}`} hidden>
+                <Icon name="play" size={14} />{playDemo}
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="demo-stage" id="demo-stage">
-        {images.map((name, i) => (
-          <img class:list={['demo-image', name]} src={`/images/${name}.webp`} alt={descriptions[i]} hidden={i !== 0} fetchpriority={i === 0 ? 'high' : 'low'} />
-        ))}
-      </div>
-      <div class="demo-bottom"><span data-demo-index>01 / 03</span><span>{t.demoCaption}</span></div>
-    </demo-preview>
-  </section>
-  <section class="features wrap" id="features" aria-labelledby="features-title">
-    <p class="overline"><span class="dot"></span>{t.featuresLabel}</p>
-    <h2 id="features-title">{t.featuresTitle}</h2>
-    <div class="feature-grid">
-      {t.items.map(item => (
-        <article class="feature">
-          <div class="feature-top"><span class="feature-icon"><Icon name={item.icon} size={22} /></span><span class="feature-index">{item.index}</span></div>
-          <h3>{item.title}</h3>
-          <p>{item.detail}</p>
-          <kbd>{item.keys}</kbd>
-        </article>
       ))}
-    </div>
-  </section>
-  <section class="wrap setup" aria-labelledby="setup-title">
-    <div class="setup-inner">
+    </usage-preview>
+    <div class="guide-link">
       <div>
-        <p class="overline"><span class="dot"></span>{t.setupLabel}</p>
-        <h2 id="setup-title">{t.setupTitle}</h2>
-        <p>{t.setupText}</p>
+        <h2>{locale === 'zh' ? '从安装到日常使用' : 'From install to everyday use'}</h2>
+        <p>{locale === 'zh' ? '配置翻译服务、管理快捷键，或查看常见问题。' : 'Set up translation services, customize shortcuts, and find answers.'}</p>
       </div>
-      <div class="setup-actions">
-        <a class="button primary" href={pathFor(locale, 'download')}>{t.download}<Icon name="arrow" size={17} /></a>
-        <a class="text-link" href={guideFor(locale)}>{t.guide}<Icon name="external" size={17} /></a>
-      </div>
+      <a class="text-link" href={guideFor(locale)}>{t.guide}<Icon name="arrow" size={16} /></a>
     </div>
   </section>
 </Shell>
 
 <script>
-  class DemoPreview extends HTMLElement {
+  class UsagePreview extends HTMLElement {
     connectedCallback() {
-      const options = this.querySelector<HTMLElement>('.demo-options');
-      const index = this.querySelector('[data-demo-index]');
-      if (!options || !index) return;
-      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('button[data-demo]'));
-      const images = Array.from(this.querySelectorAll('img'));
-      options.hidden = false;
-      for (const [position, button] of buttons.entries()) {
-        button.addEventListener('click', () => {
-          for (const control of buttons) control.setAttribute('aria-pressed', String(control === button));
-          index.textContent = `0${position + 1} / 0${buttons.length}`;
-          for (const img of images) img.hidden = !img.classList.contains(button.dataset.demo ?? '');
+      const controls = [...this.querySelectorAll<HTMLButtonElement>('.usage-toggle')];
+      const panels = [...this.querySelectorAll<HTMLElement>('.usage-panel')];
+      if (controls.length === 0 || panels.length !== controls.length) return;
+
+      const select = (index: number) => {
+        controls.forEach((control, position) => {
+          const active = position === index;
+          control.setAttribute('aria-expanded', String(active));
+          panels[position].hidden = !active;
+          if (!active) panels[position].querySelector('video')?.pause();
+        });
+      };
+
+      for (const panel of panels) {
+        const video = panel.querySelector('video');
+        const play = panel.querySelector<HTMLButtonElement>('.usage-play');
+        if (!video || !play) continue;
+        play.hidden = false;
+        play.addEventListener('click', () => {
+          video.play().catch(() => video.focus());
+        });
+        video.addEventListener('playing', () => {
+          if (document.activeElement === play) video.focus();
+          play.hidden = true;
+        });
+        video.addEventListener('ended', () => {
+          play.hidden = false;
         });
       }
+
+      select(0);
+      this.classList.add('is-interactive');
+      controls.forEach((control, index) => {
+        control.hidden = false;
+        control.addEventListener('click', () => select(index));
+      });
     }
   }
 
-  customElements.define('demo-preview', DemoPreview);
+  customElements.define('usage-preview', UsagePreview);
 </script>
