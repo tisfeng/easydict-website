@@ -1,0 +1,90 @@
+---
+import { copy, dmg, guideFor, pathFor, type Locale } from '../content';
+import Shell from './Shell.astro';
+import Icon from './Icon.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const images = ['selection', 'screenshot', 'query'] as const;
+const labels = locale === 'zh' ? ['划词', '截图', '词典'] : ['Selection', 'Screenshot', 'Dictionary'];
+const descriptions = locale === 'zh'
+  ? ['网页里选中的英文单词旁显示 Easydict 查询结果。', '截取网页文字后，Easydict 显示识别和翻译结果。', t.demoAlt]
+  : ['Easydict lookup results beside a selected English word in a web page.', 'Easydict shows recognized and translated text after a screenshot.', t.demoAlt];
+---
+<Shell locale={locale}>
+  <section class="hero wrap" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <p class="overline"><span class="dot"></span>{t.eyebrow}</p>
+      <h1 id="home-title">{t.hero[0]}{' '}<br /><em>{t.hero[1]}</em></h1>
+      <p class="hero-description">{t.intro}</p>
+      <div class="hero-actions">
+        <a class="button primary" href={dmg}><Icon name="download" />{t.downloadMac}</a>
+        <a class="text-link" href={pathFor(locale, 'download')}>{t.otherInstall}<Icon name="arrow" size={17} /></a>
+      </div>
+      <p class="requirements">{t.requirements}</p>
+    </div>
+    <demo-preview class="demo" aria-label={t.demo}>
+      <div class="demo-top">
+        <span class="demo-label"><span></span>{t.demo}</span>
+        <div class="demo-options" hidden role="group" aria-label={t.demo}>
+          {labels.map((label, i) => <button type="button" aria-pressed={i === 0} aria-controls="demo-stage" data-demo={images[i]}>{label}</button>)}
+        </div>
+      </div>
+      <div class="demo-stage" id="demo-stage">
+        {images.map((name, i) => (
+          <img class:list={['demo-image', name]} src={`/images/${name}.webp`} alt={descriptions[i]} hidden={i !== 0} fetchpriority={i === 0 ? 'high' : 'low'} />
+        ))}
+      </div>
+      <div class="demo-bottom"><span data-demo-index>01 / 03</span><span>{t.demoCaption}</span></div>
+    </demo-preview>
+  </section>
+  <section class="features wrap" id="features" aria-labelledby="features-title">
+    <p class="overline"><span class="dot"></span>{t.featuresLabel}</p>
+    <h2 id="features-title">{t.featuresTitle}</h2>
+    <div class="feature-grid">
+      {t.items.map(item => (
+        <article class="feature">
+          <div class="feature-top"><span class="feature-icon"><Icon name={item.icon} size={22} /></span><span class="feature-index">{item.index}</span></div>
+          <h3>{item.title}</h3>
+          <p>{item.detail}</p>
+          <kbd>{item.keys}</kbd>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="wrap setup" aria-labelledby="setup-title">
+    <div class="setup-inner">
+      <div>
+        <p class="overline"><span class="dot"></span>{t.setupLabel}</p>
+        <h2 id="setup-title">{t.setupTitle}</h2>
+        <p>{t.setupText}</p>
+      </div>
+      <div class="setup-actions">
+        <a class="button primary" href={pathFor(locale, 'download')}>{t.download}<Icon name="arrow" size={17} /></a>
+        <a class="text-link" href={guideFor(locale)}>{t.guide}<Icon name="external" size={17} /></a>
+      </div>
+    </div>
+  </section>
+</Shell>
+
+<script>
+  class DemoPreview extends HTMLElement {
+    connectedCallback() {
+      const options = this.querySelector<HTMLElement>('.demo-options');
+      const index = this.querySelector('[data-demo-index]');
+      if (!options || !index) return;
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('button[data-demo]'));
+      const images = Array.from(this.querySelectorAll('img'));
+      options.hidden = false;
+      for (const [position, button] of buttons.entries()) {
+        button.addEventListener('click', () => {
+          for (const control of buttons) control.setAttribute('aria-pressed', String(control === button));
+          index.textContent = `0${position + 1} / 0${buttons.length}`;
+          for (const img of images) img.hidden = !img.classList.contains(button.dataset.demo ?? '');
+        });
+      }
+    }
+  }
+
+  customElements.define('demo-preview', DemoPreview);
+</script>
