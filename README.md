@@ -54,6 +54,6 @@ npx wrangler@4.163.0 deploy --config wrangler.www.jsonc
 
 ## Product assets
 
-The icon and the five usage videos come from the “Usage” section of the [Easydict README](https://github.com/tisfeng/Easydict/blob/dev/README_ZH.md) and its linked assets. The website keeps compressed, silent videos and WebP posters in `public/demos/`. Videos play on request.
+The five GIFs come from the “Usage” section of the [Easydict README](https://github.com/tisfeng/Easydict/blob/dev/README_ZH.md) and its linked assets. The website keeps the optimized GIFs and reduced-motion stills in `public/demos/`.
 
-The homepage close-up and app icon come from Easydict 2.27.0 on macOS. The close-up shows a sample translation and is cropped to the input and first results.
+The homepage uses two supplied screenshots of the same translation in light and dark mode. The app icon comes from Easydict 2.27.0 on macOS.

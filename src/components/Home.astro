@@ -8,8 +8,10 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
 const usageNote = locale === 'zh' ? '五种方式，看实际操作。' : 'See all five ways in action.';
-const playDemo = locale === 'zh' ? '播放演示' : 'Play demo';
-const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' : 'Your browser cannot play this video.';
+const appearanceLabel = locale === 'zh' ? '示例图外观' : 'Screenshot appearance';
+const appearanceOptions = locale === 'zh'
+  ? { system: '跟随系统', light: '浅色', dark: '深色' }
+  : { system: 'System', light: 'Light', dark: 'Dark' };
 ---
 <Shell locale={locale}>
   <section class="hero wrap" aria-labelledby="home-title">
@@ -26,9 +28,17 @@ const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' :
       </div>
       <p class="requirements">{t.requirements}</p>
     </div>
-    <div class="hero-stage">
-      <img class="hero-window" src="/images/query-window.webp" width="804" height="813" alt={t.heroImage} fetchpriority="high" />
-    </div>
+    <hero-preview class="hero-stage">
+      <picture class="hero-picture">
+        <source media="(prefers-color-scheme: dark)" srcset="/images/query-window-dark.png" />
+        <img id="hero-screenshot" class="hero-window" src="/images/query-window-light.png" width="812" height="1374" alt={t.heroImage} fetchpriority="high" />
+      </picture>
+      <div class="hero-appearance" role="group" aria-label={appearanceLabel} hidden>
+        {Object.entries(appearanceOptions).map(([mode, label]) => (
+          <button type="button" data-appearance={mode} aria-pressed={mode === 'system'} aria-controls="hero-screenshot">{label}</button>
+        ))}
+      </div>
+    </hero-preview>
   </section>
   <section class="wrap usage" id="how-it-works" aria-labelledby="usage-title">
     <div class="usage-heading">
@@ -47,22 +57,10 @@ const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' :
               <p>{item.detail}</p>
               {shortcut && <kbd>{shortcut}</kbd>}
             </div>
-            <div class="usage-media">
-              <video
-                id={`video-${id}`}
-                controls
-                playsinline
-                preload="none"
-                poster={`/demos/${id}.webp`}
-                aria-label={item.label}
-              >
-                <source src={`/demos/${id}.mp4`} type="video/mp4" />
-                {videoUnavailable}
-              </video>
-              <button class="usage-play" type="button" aria-controls={`video-${id}`} hidden>
-                <Icon name="play" size={14} />{playDemo}
-              </button>
-            </div>
+            <picture class="usage-media">
+              <source media="(prefers-reduced-motion: reduce)" srcset={`/demos/${id}.webp`} />
+              <img src={`/demos/${id}.gif`} alt={item.label} loading="lazy" decoding="async" />
+            </picture>
           </div>
         </div>
       ))}
@@ -78,6 +76,26 @@ const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' :
 </Shell>
 
 <script>
+  class HeroPreview extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>('.hero-appearance');
+      const darkSource = this.querySelector<HTMLSourceElement>('source');
+      if (!controls || !darkSource) return;
+
+      const systemMedia = darkSource.media;
+      const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button[data-appearance]')];
+      controls.hidden = false;
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const mode = button.dataset.appearance;
+          darkSource.media = mode === 'dark' ? 'all' : mode === 'light' ? 'not all' : systemMedia;
+          for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+        });
+      }
+    }
+  }
+
   class UsagePreview extends HTMLElement {
     connectedCallback() {
       const controls = [...this.querySelectorAll<HTMLButtonElement>('.usage-toggle')];
@@ -89,26 +107,8 @@ const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' :
           const active = position === index;
           control.setAttribute('aria-expanded', String(active));
           panels[position].hidden = !active;
-          if (!active) panels[position].querySelector('video')?.pause();
         });
       };
-
-      for (const panel of panels) {
-        const video = panel.querySelector('video');
-        const play = panel.querySelector<HTMLButtonElement>('.usage-play');
-        if (!video || !play) continue;
-        play.hidden = false;
-        play.addEventListener('click', () => {
-          video.play().catch(() => video.focus());
-        });
-        video.addEventListener('playing', () => {
-          if (document.activeElement === play) video.focus();
-          play.hidden = true;
-        });
-        video.addEventListener('ended', () => {
-          play.hidden = false;
-        });
-      }
 
       select(0);
       this.classList.add('is-interactive');
@@ -119,5 +119,6 @@ const videoUnavailable = locale === 'zh' ? '浏览器无法播放此视频。' :
     }
   }
 
+  customElements.define('hero-preview', HeroPreview);
   customElements.define('usage-preview', UsagePreview);
 </script>
