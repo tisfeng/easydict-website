@@ -5,7 +5,7 @@
 .docs-nav-group p, .docs-toc p { margin-bottom: 7px; color: var(--ink); font-size: 13px; font-weight: 690; }
 .docs-nav-group ul, .docs-toc ul, .docs-mobile-toc ul { list-style: none; padding: 0; margin: 0; }
 .docs-nav-group a, .docs-toc a, .docs-mobile-toc a { display: block; padding: 5px 7px; color: var(--muted); border-radius: 5px; font-size: 13px; line-height: 1.45; }
-.docs-nav-group a[aria-current="page"] { background: #e9edf7; color: var(--accent-deep); font-weight: 640; }
+.docs-nav-group a[aria-current="page"] { background: var(--accent-surface); color: var(--accent-deep); font-weight: 640; }
 .docs-nav-group a:hover, .docs-toc a:hover, .docs-mobile-toc a:hover { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
 .docs-toc { padding-left: 14px; border-left: 1px solid var(--line); }
 .docs-toc a { padding-inline: 0; }
@@ -14,13 +14,13 @@
 .docs-article-header { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .docs-article-header a { margin-bottom: 10px; }
 .docs-article-header h1 { font-size: clamp(31px, 4vw, 54px); line-height: 1.12; letter-spacing: -.047em; text-wrap: pretty; }
-.prose { color: #363934; font-size: 16px; line-height: 1.72; overflow-wrap: anywhere; }
+.prose { color: var(--article-text); font-size: 16px; line-height: 1.72; overflow-wrap: anywhere; }
 .prose :is(p, pre, blockquote, table, ul, ol) { margin-block: 15px; }
 .prose h2, .prose h3, .prose h4 { margin-block: 32px 11px; color: var(--ink); line-height: 1.27; letter-spacing: -.028em; scroll-margin-top: 18px; }
 .prose h2 { padding-top: 20px; border-top: 1px solid var(--line); font-size: clamp(23px, 2.6vw, 31px); }
 .prose h3 { font-size: 21px; }
 .prose h4 { font-size: 17px; }
-.prose a { color: var(--accent-deep); text-decoration: underline; text-decoration-color: #8b9abd; text-underline-offset: 3px; }
+.prose a { color: var(--accent-deep); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 3px; }
 .prose a:hover { text-decoration-color: currentColor; }
 .prose :is(ul, ol) { padding-inline-start: 23px; }
 .prose li + li { margin-top: 5px; }

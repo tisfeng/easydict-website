@@ -7,6 +7,9 @@ interface Props { locale: Locale; page?: Page; slug?: string; documentTitle?: st
 const { locale, page = 'home', slug, documentTitle } = Astro.props;
 const t = copy[locale];
 const alternate = locale === 'zh' ? 'en' : 'zh';
+const appearance = locale === 'zh'
+  ? { label: '网站外观', system: '跟随系统', light: '浅色', dark: '深色' }
+  : { label: 'Site appearance', system: 'System', light: 'Light', dark: 'Dark' };
 const title = documentTitle ? `${documentTitle} · Easydict` : page === 'download' ? t.downloadTitle : t.title;
 const description = documentTitle ?? (page === 'download' ? t.downloadDescription : t.description);
 const url = (language: Locale) => new URL(pathFor(language, page, slug), Astro.site);
@@ -18,7 +21,14 @@ const url = (language: Locale) => new URL(pathFor(language, page, slug), Astro.s
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#faf9f6" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('easydict-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
     <link rel="icon" href="/images/icon.png" type="image/png" />
     <link rel="canonical" href={url(locale)} />
     <link rel="alternate" hreflang="en" href={url('en')} />
@@ -38,6 +48,17 @@ const url = (language: Locale) => new URL(pathFor(language, page, slug), Astro.s
           <a class="nav-guide" href={guideFor(locale)} aria-current={page === 'docs' && !slug ? 'page' : undefined}>{t.guide}</a>
           <a class="language" href={pathFor(alternate, page, slug)} lang={alternate === 'zh' ? 'zh-Hans' : 'en'} hreflang={alternate === 'zh' ? 'zh-Hans' : 'en'}><Icon name="globe" size={16} />{t.language}</a>
           <a class="nav-download" href={pathFor(locale, 'download')} aria-current={page === 'download' ? 'page' : undefined}>{t.download}<Icon name="arrow" size={15} /></a>
+          <label class="site-appearance" title={appearance.label} hidden>
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10 3a7 7 0 0 1 0 14Z" fill="currentColor" />
+            </svg>
+            <select id="site-theme" aria-label={appearance.label}>
+              <option value="system">{appearance.system}</option>
+              <option value="light">{appearance.light}</option>
+              <option value="dark">{appearance.dark}</option>
+            </select>
+          </label>
         </nav>
       </div>
     </header>
@@ -56,5 +77,41 @@ const url = (language: Locale) => new URL(pathFor(language, page, slug), Astro.s
         </nav>
       </div>
     </footer>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const select = document.getElementById('site-theme');
+        const screenshot = document.getElementById('hero-dark-source');
+        const browserColor = document.querySelector('meta[name="theme-color"]');
+        const system = matchMedia('(prefers-color-scheme: dark)');
+
+        function apply(theme) {
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+          else delete root.dataset.theme;
+          const dark = theme === 'dark' || (theme === 'system' && system.matches);
+          if (screenshot) screenshot.media = theme === 'system' ? system.media : dark ? 'all' : 'not all';
+          browserColor.content = dark ? '#181a1d' : '#faf9f6';
+          select.value = theme;
+        }
+
+        function restore() {
+          let preference = root.dataset.theme;
+          try { preference = localStorage.getItem('easydict-theme'); } catch {}
+          apply(preference === 'dark' || preference === 'light' ? preference : 'system');
+        }
+
+        restore();
+        select.parentElement.hidden = false;
+        select.addEventListener('change', () => {
+          apply(select.value);
+          try { localStorage.setItem('easydict-theme', select.value); } catch {}
+        });
+        system.addEventListener('change', () => { if (select.value === 'system') apply('system'); });
+        window.addEventListener('pageshow', restore);
+        window.addEventListener('storage', (event) => {
+          if (event.key === 'easydict-theme' || event.key === null) restore();
+        });
+      })();
+    </script>
   </body>
 </html>

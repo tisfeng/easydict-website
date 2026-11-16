@@ -8,10 +8,6 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
 const usageNote = locale === 'zh' ? '五种方式，看实际操作。' : 'See all five ways in action.';
-const appearanceLabel = locale === 'zh' ? '示例图外观' : 'Screenshot appearance';
-const appearanceOptions = locale === 'zh'
-  ? { system: '跟随系统', light: '浅色', dark: '深色' }
-  : { system: 'System', light: 'Light', dark: 'Dark' };
 ---
 <Shell locale={locale}>
   <section class="hero wrap" aria-labelledby="home-title">
@@ -28,17 +24,12 @@ const appearanceOptions = locale === 'zh'
       </div>
       <p class="requirements">{t.requirements}</p>
     </div>
-    <hero-preview class="hero-stage">
+    <div class="hero-stage">
       <picture class="hero-picture">
-        <source media="(prefers-color-scheme: dark)" srcset="/images/query-window-dark.png" />
+        <source id="hero-dark-source" media="(prefers-color-scheme: dark)" srcset="/images/query-window-dark.png" />
         <img id="hero-screenshot" class="hero-window" src="/images/query-window-light.png" width="812" height="1374" alt={t.heroImage} fetchpriority="high" />
       </picture>
-      <div class="hero-appearance" role="group" aria-label={appearanceLabel} hidden>
-        {Object.entries(appearanceOptions).map(([mode, label]) => (
-          <button type="button" data-appearance={mode} aria-pressed={mode === 'system'} aria-controls="hero-screenshot">{label}</button>
-        ))}
-      </div>
-    </hero-preview>
+    </div>
   </section>
   <section class="wrap usage" id="how-it-works" aria-labelledby="usage-title">
     <div class="usage-heading">
@@ -76,26 +67,6 @@ const appearanceOptions = locale === 'zh'
 </Shell>
 
 <script>
-  class HeroPreview extends HTMLElement {
-    connectedCallback() {
-      const controls = this.querySelector<HTMLElement>('.hero-appearance');
-      const darkSource = this.querySelector<HTMLSourceElement>('source');
-      if (!controls || !darkSource) return;
-
-      const systemMedia = darkSource.media;
-      const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button[data-appearance]')];
-      controls.hidden = false;
-
-      for (const button of buttons) {
-        button.addEventListener('click', () => {
-          const mode = button.dataset.appearance;
-          darkSource.media = mode === 'dark' ? 'all' : mode === 'light' ? 'not all' : systemMedia;
-          for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-        });
-      }
-    }
-  }
-
   class UsagePreview extends HTMLElement {
     connectedCallback() {
       const controls = [...this.querySelectorAll<HTMLButtonElement>('.usage-toggle')];
@@ -119,6 +90,5 @@ const appearanceOptions = locale === 'zh'
     }
   }
 
-  customElements.define('hero-preview', HeroPreview);
   customElements.define('usage-preview', UsagePreview);
 </script>
