@@ -55,10 +55,7 @@ const url = (language: Locale) => new URL(pathFor(language, page, slug), Astro.s
           <a class="nav-download" href={pathFor(locale, 'download')} aria-current={page === 'download' ? 'page' : undefined}>{t.download}<Icon name="arrow" size={15} /></a>
           <details class="site-appearance" id="site-appearance" data-theme-choice="system" hidden>
             <summary aria-label={appearance.label} title={appearance.label}>
-              {appearanceModes.map(({ value, icon }) => (
-                <span data-theme-icon={value} aria-hidden="true"><Icon name={icon} size={17} /></span>
-              ))}
-              <span class="theme-chevron"><Icon name="chevron-down" size={12} /></span>
+              <Icon name="sun-moon" size={19} />
             </summary>
             <div class="theme-menu" role="group" aria-label={appearance.label}>
               {appearanceModes.map(({ value, icon, title }) => (
