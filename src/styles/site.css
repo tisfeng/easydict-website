@@ -56,9 +56,15 @@ h1 { font-size: clamp(43px, 6.3vw, 91px); font-weight: 680; line-height: 1.04; l
 .hero-picture { width: min(100%, 310px); }
 .hero-window { width: 100%; height: auto; }
 .site-appearance { position: relative; flex: none; }
-.site-appearance summary { display: flex; align-items: center; justify-content: center; min-width: 34px; min-height: 34px; padding: 0; border-radius: 7px; list-style: none; color: var(--muted); cursor: pointer; }
+.site-appearance summary { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 37px; min-height: 34px; padding: 0 5px; border-radius: 7px; list-style: none; color: var(--muted); cursor: pointer; }
 .site-appearance summary::-webkit-details-marker { display: none; }
 .site-appearance summary:hover, .site-appearance[open] summary { background: var(--quiet); color: var(--ink); }
+.site-appearance summary > span { display: flex; align-items: center; }
+.site-appearance summary [data-theme-icon] { display: none; }
+.site-appearance[data-theme-choice="system"] [data-theme-icon="system"],
+.site-appearance[data-theme-choice="light"] [data-theme-icon="light"],
+.site-appearance[data-theme-choice="dark"] [data-theme-icon="dark"] { display: flex; }
+.theme-chevron { opacity: .62; }
 .theme-menu { position: absolute; z-index: 5; inset-block-start: calc(100% + 8px); inset-inline-end: 0; display: grid; gap: 2px; min-width: 151px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px #0002, 0 2px 5px #0001; }
 .theme-menu button { display: grid; grid-template-columns: 17px 1fr 15px; align-items: center; gap: 8px; min-height: 35px; padding: 5px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 580; text-align: start; white-space: nowrap; }
 .theme-menu button[aria-pressed="true"] { background: var(--quiet); color: var(--ink); }
@@ -149,6 +155,7 @@ h2 { font-size: clamp(25px, 3vw, 43px); font-weight: 680; line-height: 1.15; let
   .brand img { width: 29px; height: 29px; }
   .top-nav { gap: 7px; }
   .site-appearance summary { min-width: 27px; min-height: 32px; padding: 0; }
+  .site-appearance summary .theme-chevron { display: none; }
   .top-nav a { font-size: 12px; }
   .top-nav .nav-detail { display: none; }
   .top-nav .language { padding: 0; border: 0; }
