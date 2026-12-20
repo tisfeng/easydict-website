@@ -47,13 +47,13 @@ signing can cause macOS to reset permissions after each rebuild. The project scr
 Git-ignored signing configuration:
 
 ```bash
-chmod +x scripts/setup-team.sh
-./scripts/setup-team.sh
+chmod +x BuildTools/setup-team.sh
+./BuildTools/setup-team.sh
 ```
 
-If the Team ID cannot be detected, run `./scripts/setup-team.sh ABC123DE45`. Without a development
-certificate, use `./scripts/setup-team.sh --adhoc`. Remove the local configuration with
-`./scripts/setup-team.sh --uninstall`.
+If the Team ID cannot be detected, run `./BuildTools/setup-team.sh ABC123DE45`. Without a development
+certificate, use `./BuildTools/setup-team.sh --adhoc`. Remove the local configuration with
+`./BuildTools/setup-team.sh --uninstall`.
 
 ## Basic usage
 

@@ -43,12 +43,12 @@ brew install --cask easydict
 macOS 在重新构建后重置权限。项目脚本可以生成被 Git 忽略的本地签名配置：
 
 ```bash
-chmod +x scripts/setup-team.sh
-./scripts/setup-team.sh
+chmod +x BuildTools/setup-team.sh
+./BuildTools/setup-team.sh
 ```
 
-无法自动检测 Team ID 时，可运行 `./scripts/setup-team.sh ABC123DE45`。没有开发者证书时可用
-`./scripts/setup-team.sh --adhoc`；移除本地配置可用 `./scripts/setup-team.sh --uninstall`。
+无法自动检测 Team ID 时，可运行 `./BuildTools/setup-team.sh ABC123DE45`。没有开发者证书时可用
+`./BuildTools/setup-team.sh --adhoc`；移除本地配置可用 `./BuildTools/setup-team.sh --uninstall`。
 
 ## 基本使用
 
