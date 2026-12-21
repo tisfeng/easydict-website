@@ -7,6 +7,17 @@ import Icon from './Icon.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
+const services = locale === 'zh' ? [
+  ['book', '词典', '有道词典、Apple Dictionary、MDict', '词典'],
+  ['globe', '通用翻译', 'DeepL、Google 翻译、Apple 翻译', '通用翻译'],
+  ['spark', 'AI 翻译', '内置 AI、OpenAI、DeepSeek', 'ai-翻译'],
+  ['terminal', '本地模型', 'Ollama、Codex、Claude Code', 'ai-翻译'],
+] : [
+  ['book', 'Dictionaries', 'Youdao, Apple Dictionary, MDict', 'dictionaries'],
+  ['globe', 'General translation', 'DeepL, Google, Apple Translate', 'general-translation'],
+  ['spark', 'AI translation', 'Built-in AI, OpenAI, DeepSeek', 'ai-translation'],
+  ['terminal', 'Local models', 'Ollama, Codex, Claude Code', 'ai-translation'],
+];
 const guideLinks = [
   pathFor(locale, 'download'),
   guideFor(locale, 'services'),
@@ -35,6 +46,28 @@ const guideLinks = [
       </picture>
       <figcaption>{t.heroCaption}</figcaption>
     </figure>
+  </section>
+  <section class="wrap services" aria-labelledby="services-title">
+    <div class="services-heading">
+      <h2 id="services-title">{locale === 'zh' ? '支持的服务' : 'Supported services'}</h2>
+      <a class="text-link" href={guideFor(locale, 'services')}>
+        {locale === 'zh' ? '查看全部服务' : 'View all services'}<Icon name="arrow" size={15} />
+      </a>
+    </div>
+    <ul>
+      {services.map(([icon, name, examples, anchor]) => (
+        <li>
+          <div class="service-links">
+            <Icon name={icon} size={18} />
+            <a href={`${guideFor(locale, 'services')}#${anchor}`}>{name}</a>
+            {icon === 'terminal' && (
+              <>{locale === 'zh' ? '与' : '&'}<a href={`${guideFor(locale, 'services')}#cli`}>CLI</a></>
+            )}
+          </div>
+          <p>{examples}</p>
+        </li>
+      ))}
+    </ul>
   </section>
   <section class="wrap usage" id="how-it-works" aria-labelledby="usage-title">
     <h2 id="usage-title">{t.features}</h2>

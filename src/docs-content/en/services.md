@@ -17,7 +17,6 @@ The Services settings use these access types:
 - **User key**: Requires your own API key, App ID, or secret in the service settings.
 - **CLI**: Requires the corresponding command-line tool to be installed and signed in.
 
-> [!NOTE]
 > New installations enable Youdao, DeepL, and Built-in AI by default. Open Settings → Services to
 > add, remove, enable, disable, or reorder services.
 

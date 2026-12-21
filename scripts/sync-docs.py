@@ -82,6 +82,8 @@ def main():
                 raise ValueError(f"Expected an H1 in {locale}/{file}")
             title = json.dumps(first[2:].strip(), ensure_ascii=False)
             clean_body = re.sub(r"(?m)(?<![ \t])[ \t]$", "", body.lstrip("\n"))
+            # Astro renders GitHub alert markers literally. Keep the blockquote.
+            clean_body = clean_body.replace("> [!NOTE]\n> ", "> ")
             rendered = rewrite_links(clean_body, routes, source, files, revision)
             slug = item["slug"] or "index"
             generated[DEST / locale / f"{slug}.md"] = f"---\ntitle: {title}\n---\n\n{rendered}"
