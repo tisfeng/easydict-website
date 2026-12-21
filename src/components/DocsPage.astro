@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Shell from './Shell.astro';
 import DocsNavigation from './DocsNavigation.astro';
-import { guideFor } from '../content';
+import { guideFor, repo } from '../content';
 import type { DocumentProps } from '../docs';
 import '../styles/docs.css';
 
@@ -36,8 +36,8 @@ const labels = locale === 'zh'
         </details>
       )}
       <div class="prose">
+        {document.slug === 'sponsors' && <p><a href={`${repo}/blob/dev/${locale === 'zh' ? 'README_ZH.md#赞助支持' : 'README.md#sponsor'}`}>{labels.donate}</a></p>}
         <Content />
-        {document.slug === 'sponsors' && <p><a href="https://afdian.com/a/tisfeng">{labels.donate}</a></p>}
       </div>
     </article>
     {sections.length > 0 && (

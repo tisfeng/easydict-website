@@ -39,6 +39,8 @@ def rewrite_links(content, routes, source, files, revision):
         if target.startswith(("https://", "http://")):
             return match.group(0)
         path = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
+        if path == "CONTRIBUTING.md" and source.startswith("docs/user-docs/en/") and fragment == "#开始开发":
+            fragment = "#build-the-app"
         if path in routes:
             return f"]({routes[path]}{fragment})"
         if path in files:
