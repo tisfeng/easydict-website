@@ -24,6 +24,7 @@ const url = (language: Locale) => new URL(pathFor(language, page, slug), Astro.s
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {Astro.site?.hostname === 'dev.easydict.app' && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />

@@ -39,7 +39,7 @@ def main():
     for route, page in sorted(pages.items()):
         for href in page.links:
             target = urlsplit(urljoin(SITE + route, href))
-            if target.scheme not in ("http", "https") or target.netloc != "easydict.app":
+            if target.scheme not in ("http", "https") or target.netloc not in ("easydict.app", "dev.easydict.app"):
                 continue
             path = unquote(target.path)
             if path.endswith("/index.html"):

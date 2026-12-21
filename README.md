@@ -36,9 +36,13 @@ python3 scripts/sync-docs.py ../Easydict <app-commit-or-tag>
 
 The importer overwrites local pages. Review the diff, restore site-specific edits and check `source.json`, `docs-map.json` and the translated app guide in `scripts/contributing.en.md`. Repeat the checks above. Builds use the checked-in content.
 
-## Production
+## Preview and production
 
-[Website CI](.github/workflows/site.yml) checks PRs targeting main and pushes to main. Chromium verifies both languages and the five visible demos without JavaScript at desktop and phone widths. Only successful main pushes can publish. The serialized production job checks the current head and deploys the CI artifact to Cloudflare Workers Static Assets. Verify [revision.txt](https://easydict.app/revision.txt) against the commit. To roll back, revert the change through main.
+Use the default branch `dev` for daily work and PRs. Each successful push to `dev` publishes a public, noindex [GitHub Pages preview](https://dev.easydict.app/) via the dev-only `github-pages` environment. Run `PREVIEW=true npm run build` locally to reproduce it. Check [preview revision](https://dev.easydict.app/revision.txt) before release.
+
+The owner manually merges `dev` into `main` via a PR using a merge commit. Sync the merge back to `dev` before the next release. PRs only run checks. Never push directly to `main`.
+
+[Website CI](.github/workflows/site.yml) checks PRs and pushes for both branches. Chromium verifies both languages and the five visible demos without JavaScript at desktop and phone widths. Only successful main pushes can publish. The serialized production job checks the current head and deploys the CI artifact to Cloudflare Workers Static Assets. Verify [revision.txt](https://easydict.app/revision.txt) against the commit. To roll back, revert on dev and release again.
 
 Keep `CLOUDFLARE_API_TOKEN` (secret) and `CLOUDFLARE_ACCOUNT_ID` (variable) in the main-only GitHub production environment. The separate www Worker redirects to the apex with path and query intact. Only changes to `wrangler.www.jsonc` or `scripts/redirect-www.mjs` since the last successful push deployment trigger its publication.
 

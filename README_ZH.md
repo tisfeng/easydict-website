@@ -36,9 +36,13 @@ python3 scripts/sync-docs.py ../Easydict <客户端提交或标签>
 
 导入会覆盖本地页面。检查差异，保留官网独有内容，核对来源记录 `source.json`、映射 `docs-map.json` 和客户端贡献指南译文 `scripts/contributing.en.md`，然后重新运行上述检查。构建只读取仓库中的文档。
 
-## 自动部署
+## 预览与正式发布
 
-[Website CI](.github/workflows/site.yml) 检查发往 main 的 PR 和 main 上的推送。仅 main 推送通过检查后，生产任务才会串行执行，核对最新提交并将本次构建产物发布到 Cloudflare Workers Static Assets。可通过 [revision.txt](https://easydict.app/revision.txt) 核对线上提交。如需回退，在 main 上撤销对应改动。
+日常开发和 PR 使用默认分支 `dev`。推送通过检查后，由仅允许 dev 的 `github-pages` 环境自动发布到[公开预览站](https://dev.easydict.app/)。预览页设有 noindex，本地可用 `PREVIEW=true npm run build` 复现。发布前核对[预览版本](https://dev.easydict.app/revision.txt)。
+
+仅由仓库所有者手动将 `dev` 通过 PR 合入 `main`，使用合并提交，下次发布前将合并结果同步回 dev。PR 只执行检查，禁止直推 main。
+
+[Website CI](.github/workflows/site.yml) 检查两个分支的 PR 和推送。仅 main 推送通过检查后，生产任务才会串行执行，核对最新提交并将本次构建产物发布到 Cloudflare Workers Static Assets。可通过 [revision.txt](https://easydict.app/revision.txt) 核对线上提交。如需回退，在 dev 上撤销对应改动并重新发布。
 
 GitHub 的 production 环境仅允许 main。环境密钥为 `CLOUDFLARE_API_TOKEN`，变量为 `CLOUDFLARE_ACCOUNT_ID`。独立的 www Worker 永久重定向到主域名，保留路径和查询参数。仅当 `wrangler.www.jsonc` 或 `scripts/redirect-www.mjs` 相对上次成功部署有变更时才更新它。
 
