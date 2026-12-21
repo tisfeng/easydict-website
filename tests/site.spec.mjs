@@ -19,14 +19,22 @@ for (const [root, lang] of [['/', 'en'], ['/zh/', 'zh-Hans']]) {
         await page.setViewportSize({ width, height: 850 });
         for (const id of ['input', 'mouse', 'shortcut', 'capture', 'silent']) {
           const row = page.locator(`#usage-${id}`);
-          await expect(row.locator('th')).toBeVisible();
-          await expect(row.locator('td').first()).toBeVisible();
+          await expect(row.locator('h3')).toBeVisible();
+          await expect(row.locator('p')).toBeVisible();
           const image = row.locator('img');
           await expect(image).toBeVisible();
           await expect(image).toHaveAttribute('src', `/demos/${id}.gif`);
+          await expect(image).toHaveAttribute('loading', 'lazy');
+          const ratio = (await image.boundingBox()).width / (await row.boundingBox()).width;
+          expect(ratio).toBeGreaterThanOrEqual(width === 390 ? 0.98 : 0.62);
           await image.scrollIntoViewIfNeeded();
           await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
         }
+      }
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const image of await page.locator('.usage img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate(img => img.currentSrc)).toMatch(/\.webp$/);
       }
     }
   });

@@ -27,10 +27,6 @@ const guideLinks = [
 <Shell locale={locale}>
   <section class="hero wrap" aria-labelledby="home-title">
     <div class="hero-copy">
-      <p class="hero-brand">
-        <img src="/images/easydict-mac.png" width="40" height="40" alt="" />
-        <span>{t.heroTag}</span>
-      </p>
       <h1 id="home-title"><span>{t.hero[0]}</span>{' '}<span>{t.hero[1]}</span></h1>
       <p class="hero-description">{t.intro}</p>
       <div class="hero-actions">
@@ -90,25 +86,18 @@ const guideLinks = [
   </section>
   <section class="wrap home-section usage" id="how-it-works" aria-labelledby="usage-title">
     <h2 id="usage-title">{t.features}</h2>
-    <table aria-labelledby="usage-title">
-      <thead>
-        <tr>{t.usageColumns.map(column => <th scope="col">{column}</th>)}</tr>
-      </thead>
-      <tbody>
-        {demos.map(({ id, height, shortcut, [locale]: item }) => (
-          <tr id={`usage-${id}`}>
-            <th scope="row">{item.label}</th>
-            <td>{item.before}{shortcut && <kbd>{shortcut}</kbd>}{item.after}</td>
-            <td>
-              <picture>
-                <source media="(prefers-reduced-motion: reduce)" srcset={`/demos/${id}.webp`} />
-                <img src={`/demos/${id}.gif`} width="896" height={height} alt={item.label} loading="lazy" decoding="async" />
-              </picture>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    {demos.map(({ id, height, shortcut, [locale]: item }) => (
+      <article id={`usage-${id}`}>
+        <div>
+          <h3>{item.label}</h3>
+          <p>{item.before}{shortcut && <kbd>{shortcut}</kbd>}{item.after}</p>
+        </div>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset={`/demos/${id}.webp`} />
+          <img src={`/demos/${id}.gif`} width="896" height={height} alt={item.label} loading="lazy" decoding="async" />
+        </picture>
+      </article>
+    ))}
   </section>
   <section class="wrap home-section home-guide" aria-labelledby="home-guide-title">
     <h2 id="home-guide-title">{t.docs}</h2>
