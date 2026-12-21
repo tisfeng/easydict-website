@@ -37,7 +37,9 @@ We welcome well-tested pull requests. If you’re still learning the project, th
 
 Contributors are responsible for understanding and verifying the resulting code, matching the project's architecture and requirements, and removing unsupported assumptions or unrelated changes.
 
-Shared skills such as `review`, `review-pr`, `submit-pr`, `git-commit`, and `worktree-rebase-merge` are maintained in [tisfeng/skills](https://github.com/tisfeng/skills). Follow the upstream instructions for those skills and AGENTS.md for project-specific rules.
+### Skills
+
+Shared skills such as `review`, `review-pr`, `submit-pr`, `git-commit`, and `worktree-rebase-merge` are maintained in [tisfeng/skills](https://github.com/tisfeng/skills). See the upstream documentation for what each skill does and how to install and use it. Project-specific rules for Easydict still come from [AGENTS.md](AGENTS.md).
 
 ## Build the app
 
@@ -52,20 +54,42 @@ Check the current behavior, call sites, and architectural boundaries before edit
 ## Open a pull request
 
 - When submitting through an agent, verify the contributor’s identity and complete the [required confirmations](docs/agents/submit-pr.md).
-- Use `dev` as the default base unless a maintainer specifies another branch. Open the pull request from a dedicated branch.
+- Use `dev` as the default base unless a maintainer specifies another branch. Open the pull request from a dedicated task branch, not directly from `dev` or `main`. This applies to the pull request source branch only; local commits are not restricted.
 - Follow the [branch naming conventions](.agents/skills/git-commit/references/branch-naming.md). Use Angular-style commit messages and keep each commit focused.
 - Link relevant issues in the pull request template. Avoid automatic closing keywords and closing links in the Development sidebar.
 - Describe the purpose, main changes, scope, and verification. Attach screenshots or recordings for UI changes, and update relevant tests and user docs when behavior changes.
 
-## Review and verify your changes
+## Before opening a pull request
 
-Review the final diff and test changes in the app before opening a pull request. Cover the reported problem, the normal workflow, and relevant edge cases. Automated checks and agent reviews complement testing in the app. For documentation-only or static changes, verify the affected links, formatting, or configuration. Report the environment, steps, results, and any coverage gaps.
+For agent-assisted changes, review the final diff carefully before opening the pull request and run the verification in real usage scenarios. At a minimum, cover the reported problem or target scenario, the normal workflow, and the affected edge cases. Agent reviews, automated tests, and CI do not replace real-scenario verification.
 
-Easydict uses automated reviews for GitHub pull requests. Once a pull request enters review, Codex can review it against [AGENTS.md](AGENTS.md); you can also request [`@codex review`](https://learn.chatgpt.com/docs/third-party/github). Address actionable feedback, explain unsupported findings, and check for conflicts and unresolved comments before asking for another review. Automated review does not replace maintainer judgment.
+State the verification environment, steps, results, and anything you did not verify in the pull request. For documentation-only or other static changes, checking the affected links, formatting, or configuration is enough. Do not describe builds or tests you did not run as passing.
 
-## Review timing
+## Review after opening a pull request
 
-The project has limited maintainer time, so manual reviews have no fixed turnaround. Focused fixes, changes supported by evidence and verification, and pull requests with clear review discussions are easier to assess. Continue improving and verifying the pull request while waiting. Maintainers make the final decision based on product direction, compatibility, and maintenance cost.
+Easydict enables Codex Automatic reviews for GitHub pull requests. Once a pull request enters review, Codex reviews it against the applicable [AGENTS.md](AGENTS.md) rules; you can also request a review with [`@codex review`](https://learn.chatgpt.com/docs/third-party/github).
+
+Triage each comment from Codex and other reviewers:
+
+- Fix valid issues and verify the fix again.
+- Do not blindly follow comments that are inaccurate or inapplicable; reply with the reason and provide code, tests, or runtime evidence.
+- Continue the discussion when there is disagreement. Do not resolve a thread just to clear the status.
+- After updating the code, check CI, conflicts, and remaining comments to make sure no valid review issue is left unanswered or unaddressed.
+
+Automated review is an extra quality check. It does not replace contributor review, tests, branch protection, or the maintainer's final judgment.
+
+## Review timing and priorities
+
+There are few active maintainers and many pull requests waiting for review, so manual review can take a while and no fixed turnaround is promised. While waiting, keep the review moving: inspect the diff yourself, resolve CI failures and conflicts, reply to review comments, and add verification evidence. When you are ready, briefly summarize the progress and ask for another review.
+
+Focused, well-evidenced pull requests are usually handled first, for example:
+
+- A clear fix for a reproducible bug, or a specific, well-explained problem.
+- A focused diff with clear code that follows the existing architecture and coding guidelines.
+- Automated tests or reliable real-world verification results, with CI passing.
+- All review comments addressed, with no valid open question left unanswered or unaddressed.
+
+Being prioritized does not guarantee a merge. Maintainers still make the final decision based on correctness, product direction, compatibility, and maintenance cost.
 
 ## More resources
 
