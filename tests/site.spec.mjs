@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+import redirect from '../scripts/redirect-www.mjs';
+
+const dmg = 'https://github.com/tisfeng/Easydict/releases/latest/download/Easydict.dmg';
+
+for (const [root, lang] of [['/', 'en'], ['/zh/', 'zh-Hans']]) {
+  test(lang, async ({ page }) => {
+    for (const path of ['', 'download/', 'docs/']) {
+      const response = await page.goto(root + path);
+      expect(response.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('h1').first()).toBeVisible();
+      if (path !== 'docs/') {
+        await expect(page.locator(`a[href="${dmg}"]`).first()).toBeVisible();
+      }
+      if (path) continue;
+      await expect(page.locator(`a[href="${root}download/"]`).first()).toBeVisible();
+      for (const width of [1280, 390]) {
+        await page.setViewportSize({ width, height: 850 });
+        for (const id of ['input', 'mouse', 'shortcut', 'capture', 'silent']) {
+          const row = page.locator(`#usage-${id}`);
+          await expect(row.locator('th')).toBeVisible();
+          await expect(row.locator('td').first()).toBeVisible();
+          const image = row.locator('img');
+          await expect(image).toBeVisible();
+          await expect(image).toHaveAttribute('src', `/demos/${id}.gif`);
+          await image.scrollIntoViewIfNeeded();
+          await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+}
+
+test('www preserves path and query', () => {
+  const response = redirect.fetch(new Request('https://www.easydict.app/zh/?from=test'));
+  expect(response.status).toBe(301);
+  expect(response.headers.get('location')).toBe('https://easydict.app/zh/?from=test');
+});

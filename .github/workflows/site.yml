@@ -1,0 +1,115 @@
+name: Website
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Website CI
+    outputs:
+      attempt: ${{ steps.artifact.outputs.attempt }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run check:links
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - run: npm run check:smoke
+      - if: github.event_name == 'push'
+        id: artifact
+        run: |
+          echo "$GITHUB_SHA" > dist/revision.txt
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.run_attempt }}
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: production
+      queue: max
+    environment:
+      name: production
+      url: https://easydict.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ needs.check.outputs.attempt }}
+          path: dist
+      - name: Compare www with the last successful push, including any skipped changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(cat dist/revision.txt)" = "$GITHUB_SHA"
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          # Both Workers already served this revision before CI was enabled.
+          previous=${previous:-eeb6581753f9066700377c4a0f8a439c4d1409e8}
+          changes=$(git log -1 --first-parent --format=%H "$previous..HEAD" -- wrangler.www.jsonc scripts/redirect-www.mjs)
+          if [[ -n "$changes" ]]; then echo "DEPLOY_WWW=true" >> "$GITHUB_ENV"; fi
+      - name: Verify current main immediately before deploying
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::Superseded by $head. Refusing to deploy."
+            exit 1
+          fi
+      - name: Publish checked assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?}" "${CLOUDFLARE_ACCOUNT_ID:?}"
+          ./node_modules/.bin/wrangler deploy --config wrangler.jsonc
+          if [[ "${DEPLOY_WWW:-}" == true ]]; then
+            ./node_modules/.bin/wrangler deploy --config wrangler.www.jsonc
+          fi
+      - name: Verify production
+        run: |
+          for attempt in {1..12}; do
+            if [[ "$(curl -fsS --max-time 10 "https://easydict.app/revision.txt?v=$GITHUB_SHA")" == "$GITHUB_SHA" ]]; then break; fi
+            sleep 5
+          done
+          test "$(curl -fsS "https://easydict.app/revision.txt?v=$GITHUB_SHA")" = "$GITHUB_SHA"
+          for path in / /zh/ /download/ /zh/download/ /docs/ /zh/docs/; do
+            curl -fsS --retry 3 "https://easydict.app$path" -o page.html
+            grep -q 'Easydict' page.html
+          done
+          test "$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' 'https://www.easydict.app/zh/?from=test')" = '301 https://easydict.app/zh/?from=test'
