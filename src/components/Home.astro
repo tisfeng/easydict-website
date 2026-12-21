@@ -1,6 +1,7 @@
 ---
-import { copy, dmg, guideFor, pathFor, type Locale } from '../content';
+import { copy, dmg, guideFor, pathFor, repo, type Locale } from '../content';
 import { demos } from '../demos';
+import BrewCommand from './BrewCommand.astro';
 import Shell from './Shell.astro';
 import Icon from './Icon.astro';
 
@@ -19,8 +20,7 @@ const services = locale === 'zh' ? [
   ['terminal', 'Local models', 'Ollama, Codex, Claude Code', 'ai-translation'],
 ];
 const guideLinks = [
-  pathFor(locale, 'download'),
-  guideFor(locale, 'services'),
+  ...['', 'services', 'apple-dictionary', 'mdict', 'apple-translate'].map(slug => guideFor(locale, slug)),
   `${guideFor(locale, 'services')}#cli`,
 ];
 ---
@@ -35,7 +35,7 @@ const guideLinks = [
       <p class="hero-description">{t.intro}</p>
       <div class="hero-actions">
         <a class="button primary" href={dmg}><Icon name="download" size={17} />{t.downloadMac}</a>
-        <a class="text-link" href={`${pathFor(locale, 'download')}#homebrew`}>{t.installWithBrew}<Icon name="arrow" size={15} /></a>
+        <a class="text-link" href="#homebrew">{t.installWithBrew}<Icon name="arrow" size={15} /></a>
       </div>
       <p class="requirements">{t.requirements}</p>
     </div>
@@ -46,6 +46,10 @@ const guideLinks = [
       </picture>
       <figcaption>{t.heroCaption}</figcaption>
     </figure>
+  </section>
+  <section class="wrap home-section highlights" aria-labelledby="features-title">
+    <h2 id="features-title">{locale === 'zh' ? '功能特性' : 'Features'}</h2>
+    <ul>{t.highlights.map(feature => <li>{feature}</li>)}</ul>
   </section>
   <section class="wrap services" aria-labelledby="services-title">
     <div class="services-heading">
@@ -69,31 +73,45 @@ const guideLinks = [
       ))}
     </ul>
   </section>
-  <section class="wrap usage" id="how-it-works" aria-labelledby="usage-title">
-    <h2 id="usage-title">{t.features}</h2>
-    <usage-preview class="usage-preview">
-      {demos.map(({ id, shortcut, [locale]: item }) => (
-        <div class="usage-option">
-          <button hidden class="usage-toggle" type="button" aria-expanded={id === 'mouse'} aria-controls={`usage-${id}`}>
-            <span>{item.label}</span>
-            {shortcut && <kbd>{shortcut}</kbd>}
-          </button>
-          <div class="usage-panel" id={`usage-${id}`}>
-            <div class="usage-caption">
-              <h3>{item.label}</h3>
-              <p>{item.detail}</p>
-            </div>
-            <picture class="usage-media">
-              <source media="(prefers-reduced-motion: reduce)" srcset={`/demos/${id}.webp`} />
-              <img src={`/demos/${id}.gif`} alt={item.label} loading="lazy" decoding="async" />
-            </picture>
-          </div>
-        </div>
-      ))}
-    </usage-preview>
+  <section class="wrap home-section home-install" id="homebrew" aria-labelledby="install-title">
+    <h2 id="install-title">{locale === 'zh' ? '安装' : 'Installation'}</h2>
+    <p>{t.downloadIntro} {t.legacy} <a class="text-link" href={`${repo}/releases/tag/2.7.2`}>{t.legacyLink}</a></p>
+    <div class="install-methods">
+      <div>
+        <h3>{locale === 'zh' ? 'Homebrew 安装（推荐）' : 'Homebrew installation (recommended)'}</h3>
+        <BrewCommand locale={locale} />
+      </div>
+      <div>
+        <h3>{locale === 'zh' ? '手动下载安装' : 'Manual installation'}</h3>
+        <a class="text-link" href={dmg}>{t.dmg}<Icon name="download" size={15} /></a>
+        <a class="text-link" href={pathFor(locale, 'download')}>{t.firstRun}<Icon name="arrow" size={15} /></a>
+      </div>
+    </div>
   </section>
-  <section class="wrap home-guide" aria-labelledby="home-guide-title">
-    <h2 id="home-guide-title">{t.guide}</h2>
+  <section class="wrap home-section usage" id="how-it-works" aria-labelledby="usage-title">
+    <h2 id="usage-title">{t.features}</h2>
+    <table aria-labelledby="usage-title">
+      <thead>
+        <tr>{t.usageColumns.map(column => <th scope="col">{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {demos.map(({ id, height, shortcut, [locale]: item }) => (
+          <tr id={`usage-${id}`}>
+            <th scope="row">{item.label}</th>
+            <td>{item.before}{shortcut && <kbd>{shortcut}</kbd>}{item.after}</td>
+            <td>
+              <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcset={`/demos/${id}.webp`} />
+                <img src={`/demos/${id}.gif`} width="896" height={height} alt={item.label} loading="lazy" decoding="async" />
+              </picture>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+  <section class="wrap home-section home-guide" aria-labelledby="home-guide-title">
+    <h2 id="home-guide-title">{t.docs}</h2>
     <ul>
       {t.guideQuickLinks.map((label, index) => (
         <li><a class="text-link" href={guideLinks[index]}>{label}<Icon name="arrow" size={15} /></a></li>
@@ -101,31 +119,3 @@ const guideLinks = [
     </ul>
   </section>
 </Shell>
-
-<script>
-  class UsagePreview extends HTMLElement {
-    connectedCallback() {
-      const controls = [...this.querySelectorAll<HTMLButtonElement>('.usage-toggle')];
-      const panels = [...this.querySelectorAll<HTMLElement>('.usage-panel')];
-      if (controls.length === 0 || panels.length !== controls.length) return;
-
-      const select = (index: number) => {
-        controls.forEach((control, position) => {
-          const active = position === index;
-          control.setAttribute('aria-expanded', String(active));
-          panels[position].hidden = !active;
-        });
-      };
-
-      const initial = controls.findIndex((control) => control.getAttribute('aria-expanded') === 'true');
-      select(Math.max(0, initial));
-      this.classList.add('is-interactive');
-      controls.forEach((control, index) => {
-        control.hidden = false;
-        control.addEventListener('click', () => select(index));
-      });
-    }
-  }
-
-  customElements.define('usage-preview', UsagePreview);
-</script>
