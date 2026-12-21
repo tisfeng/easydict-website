@@ -1,4 +1,6 @@
-# Easydict Website
+# [Easydict Website](https://easydict.app)
+
+[简体中文](README_ZH.md) · [Contributing](CONTRIBUTING.md)
 
 The bilingual product site for [Easydict](https://github.com/tisfeng/Easydict), a dictionary and translator for macOS. This is a separate repository from the macOS app.
 
@@ -17,6 +19,8 @@ Open the local URL printed by Astro. English lives at `/`, Simplified Chinese at
 npm run check
 npm run build
 npm run check:links
+npx playwright install --only-shell chromium
+npm run check:smoke
 npm run preview
 ```
 
@@ -24,36 +28,24 @@ Astro writes the static build to `dist/`. The preview runs locally and does not 
 
 ## Update the public docs
 
-The macOS app repository owns the public user docs. From this checkout, import both languages from a reviewed app revision:
+Edit the site independently, including guides in `src/docs-content/`. There is no automatic import or parity check against app docs. For an optional manual refresh, start with a clean tree and a reviewed revision of the app:
 
 ```sh
 python3 scripts/sync-docs.py ../Easydict <app-commit-or-tag>
-npm run build
-npm run check:links
 ```
 
-Commit the generated files under `src/docs-content/`, including the recorded source revision. The website builds from that snapshot; it does not fetch Markdown from GitHub. Update `docs-map.json` when an upstream page is added or moved. The app repository has a Chinese contribution guide; review the site’s English translation in `scripts/contributing.en.md` whenever that guide changes.
+The importer overwrites local pages. Review the diff, restore site-specific edits and check `source.json`, `docs-map.json` and the translated app guide in `scripts/contributing.en.md`. Repeat the checks above. Builds use the checked-in content.
 
-## Deploy to Cloudflare
+## Production
 
-The production site is served by Cloudflare Workers Static Assets. After authenticating with
-Wrangler for the account that owns `easydict.app`, build, check links, and deploy:
+[Website CI](.github/workflows/site.yml) checks PRs targeting main and pushes to main. Chromium verifies both languages and the five visible demos without JavaScript at desktop and phone widths. Only successful main pushes can publish. The serialized production job checks the current head and deploys the CI artifact to Cloudflare Workers Static Assets. Verify [revision.txt](https://easydict.app/revision.txt) against the commit. To roll back, revert the change through main.
 
-```sh
-npm run build
-npm run check:links
-npx wrangler@4.163.0 deploy
-```
-
-The separate `www` Worker sends a permanent redirect to the apex domain and preserves the
-path and query string. Deploy its configuration only when that Worker changes:
-
-```sh
-npx wrangler@4.163.0 deploy --config wrangler.www.jsonc
-```
+Keep `CLOUDFLARE_API_TOKEN` (secret) and `CLOUDFLARE_ACCOUNT_ID` (variable) in the main-only GitHub production environment. The separate www Worker redirects to the apex with path and query intact. Only changes to `wrangler.www.jsonc` or `scripts/redirect-www.mjs` since the last successful push deployment trigger its publication.
 
 ## Product assets
 
 The five GIFs come from the “Usage” section of the [Easydict README](https://github.com/tisfeng/Easydict/blob/dev/README_ZH.md) and its linked assets. The website keeps the optimized GIFs and reduced-motion stills in `public/demos/`.
 
 The homepage uses two supplied screenshots of the same translation in light and dark mode. The app icon comes from Easydict 2.27.0 on macOS.
+
+Website code is licensed under [GPL-3.0](LICENSE). Third-party assets, marks and screenshots remain subject to their respective owners’ terms.
